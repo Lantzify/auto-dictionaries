@@ -27,6 +27,7 @@ Auto Dictionaries also detects static content in HTML attributes that are import
 - `alt` attributes (image descriptions)
 - `aria-label` attributes (screen reader labels)
 - `title` attributes (tooltip text)
+- `value` attributes (button text)
 
 ## How It Works
 
@@ -37,19 +38,19 @@ Auto Dictionaries also detects static content in HTML attributes that are import
    - Create new dictionary items (with or without translation)
    - Preview changes before applying
 4. **View Update**: The static content is replaced with `@Umbraco.GetDictionaryValue("key")` syntax
-5. **Translation** (optional): If enabled, newly created dictionary items are automatically translated to all configured languages
+5. **Translation** (optional): If enabled, choose **Generate and Translate** to translate new dictionary items to all configured languages
 
 ## Configuration
 
-The package is configurable in `appsettings.json`:
+The package is configurable in the `AutoDictionaries` section of `appsettings.json`:
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `Translate` | boolean | `false` | Enable/disable automatic translation feature |
-| `Translator` | string | `"DeepL"` | Translation service to use (`DeepL` or `MicrosoftTranslation`) |
-| `ApiKey` | string | `""` | API key for the selected translation service |
-| `ApiEndpoint` | string | `""` | API endpoint (Microsoft Translator only) |
-| `ApiRegion` | string | `""` | API region (Microsoft Translator only) |
+| `Translator` | string | `"DeepL"` | Translation service to use (`DeepL` or `MicrosoftTranslation`, case sensitive) |
+| `ApiKey` | string | `""` | API key for the selected translation service. Only needed when `Translate` is `true` |
+| `ApiEndpoint` | string | `""` | API endpoint, ending with `/` (Microsoft Translator only) |
+| `ApiRegion` | string | `""` | API region. Not needed for a global resource (Microsoft Translator only) |
 
 ## Translation Services
 
@@ -59,13 +60,34 @@ The package is configurable in `appsettings.json`:
 2. Get your API key
 3. Configure in `appsettings.json`:
 
+```json
+{
+  "AutoDictionaries": {
+    "Translate": true,
+    "Translator": "DeepL",
+    "ApiKey": "<your DeepL API key>"
+  }
+}
+```
 
 ### Microsoft Translator
 
 1. Create an Azure account
 2. [Create a Translator resource](https://learn.microsoft.com/en-us/azure/ai-services/Translator/create-translator-resource)
 3. Get your subscription key, endpoint, and region
-4. Configure `appsettings.json`
+4. Configure in `appsettings.json`:
+
+```json
+{
+  "AutoDictionaries": {
+    "Translate": true,
+    "Translator": "MicrosoftTranslation",
+    "ApiKey": "<your subscription key>",
+    "ApiEndpoint": "https://api.cognitive.microsofttranslator.com/",
+    "ApiRegion": "<your region>"
+  }
+}
+```
 
 ## Known Issues
 

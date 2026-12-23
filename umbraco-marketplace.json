@@ -16,35 +16,35 @@
     "Screenshots": [
         {
             "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/demo.gif",
-            "Caption": "Quick demo"
+            "Caption": "Quick Demo"
         },
         {
             "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/dashboard.png",
-            "Caption": "Overview"
-        },
-        {
-            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/settings.png",
-            "Caption": "Settings"
-        },
-        {
-            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit.png",
-            "Caption": "View"
-        },
-        {
-            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit-preview.png",
-            "Caption": "Preview generate"
-        },
-        {
-            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit-translate.png",
-            "Caption": "Translate"
-        },
-        {
-            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/japanese-edit.png",
-            "Caption": "Japanese translation"
+            "Caption": "Overview Dashboard"
         },
         {
             "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/generate.gif",
-            "Caption": "Short demo"
+            "Caption": "Generating Dictionaries"
+        },
+        {
+            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/settings.png",
+            "Caption": "Settings Panel"
+        },
+        {
+            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit.png",
+            "Caption": "Edit View"
+        },
+        {
+            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/japanese-edit.png",
+            "Caption": "Edit View 日本語"
+        },
+        {
+            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit-preview.png",
+            "Caption": "Edit Preview"
+        },
+        {
+            "ImageUrl": "https://raw.githubusercontent.com/Lantzify/auto-dictionaries/v17/main/assets/edit-translate.png",
+            "Caption": "Edit Translate"
         }
     ]
 }

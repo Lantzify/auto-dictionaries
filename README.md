@@ -8,23 +8,22 @@ Auto Dictionaries is an Umbraco package made to automate the process of replacin
 
 [![Unit testing](https://github.com/Lantzify/auto-dictionaries/actions/workflows/tests.yml/badge.svg)](https://github.com/Lantzify/auto-dictionaries/actions/workflows/tests.yml)
 [![Release](https://github.com/Lantzify/auto-dictionaries/actions/workflows/main.yml/badge.svg)](https://github.com/Lantzify/auto-dictionaries/actions/workflows/main.yml)
-[![Umbraco](https://img.shields.io/badge/our-umbraco-%233544b1)](https://our.umbraco.com/packages/backoffice-extensions/auto-dictionaries/)
 
 ## What is Auto Dictionaries
 
 Auto Dictionaries is a backoffice extension for **Umbraco** that automates the localization process. It scans templates and partial views for static content, matches it with existing dictionary items, or creates new ones with automatic translation support.
 
-## ✨ Features
+## Features
 
-- 🔍 **Automatic Static Content Detection** - Uses regex to identify translatable content between HTML tags
-- 🌐 **Accessibility Support** - Detects static content in HTML attributes that are important for accessibility and user experience
-- 🔄 **Dictionary Item Matching** - Matches static content with existing dictionary items
-- ✨ **One-Click Dictionary Generation** - Create and insert dictionary items directly into your views
-- 🌍 **Multi-Language Translation** - Automatically translate content into all configured Umbraco languages
-- 📝 **Template & Partial View Support** - Works with both Umbraco templates and partial views
-- 👁️ **Preview** - See changes before applying them
-- 🔧 **Flexible Translation Services** - Support for DeepL and Microsoft Translator
-- 🈂️ **Backoffice Languages** -  Contains both English and Japanese backoffice translations
+- **Automatic Static Content Detection** - Uses regex to identify translatable content between HTML tags
+- **Accessibility Support** - Detects static content in HTML attributes that are important for accessibility and user experience
+- **Dictionary Item Matching** - Matches static content with existing dictionary items
+- **One-Click Dictionary Generation** - Create and insert dictionary items directly into your views
+- **Multi-Language Translation** - Automatically translate content into all configured Umbraco languages
+- **Template & Partial View Support** - Works with both Umbraco templates and partial views
+- **Preview** - See changes before applying them
+- **Flexible Translation Services** - Support for DeepL and Microsoft Translator
+- **Backoffice Languages** -  Contains both English and Japanese backoffice translations
 
 After installation, the package will automatically register its services and appear in the Umbraco backoffice under the **Translation** section.
 
@@ -36,6 +35,7 @@ Auto Dictionaries also detects static content in HTML attributes that are import
 - `alt` attributes (image descriptions)
 - `aria-label` attributes (screen reader labels)
 - `title` attributes (tooltip text)
+- `value` attributes (button text)
 
 ## How It Works
 
@@ -46,24 +46,23 @@ Auto Dictionaries also detects static content in HTML attributes that are import
    - Create new dictionary items (with or without translation)
    - Preview changes before applying
 4. **View Update**: The static content is replaced with `@Umbraco.GetDictionaryValue("key")` syntax
-5. **Translation** (optional): If enabled, newly created dictionary items are automatically translated to all configured languages
+5. **Translation** (optional): If enabled, choose **Generate and Translate** to translate new dictionary items to all configured languages
 
-## ⚙️ Configuration
+## Configuration
 
-The package is configurable in `appsettings.json`:
-
+The package is configurable in the `AutoDictionaries` section of `appsettings.json`:
 
 ### Configuration Options
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `Translate` | boolean | `false` | Enable/disable automatic translation feature |
-| `Translator` | string | `"DeepL"` | Translation service to use (`DeepL` or `MicrosoftTranslation`) |
-| `ApiKey` | string | `""` | API key for the selected translation service |
-| `ApiEndpoint` | string | `""` | API endpoint (Microsoft Translator only) |
-| `ApiRegion` | string | `""` | API region (Microsoft Translator only) |
+| `Translator` | string | `"DeepL"` | Translation service to use (`DeepL` or `MicrosoftTranslation`, case sensitive) |
+| `ApiKey` | string | `""` | API key for the selected translation service. Only needed when `Translate` is `true` |
+| `ApiEndpoint` | string | `""` | API endpoint, ending with `/` (Microsoft Translator only) |
+| `ApiRegion` | string | `""` | API region. Not needed for a global resource (Microsoft Translator only) |
 
-## 🌐 Translation Services
+## Translation Services
 
 ### DeepL (Default)
 
@@ -71,15 +70,36 @@ The package is configurable in `appsettings.json`:
 2. Get your API key
 3. Configure in `appsettings.json`:
 
+```json
+{
+  "AutoDictionaries": {
+    "Translate": true,
+    "Translator": "DeepL",
+    "ApiKey": "<your DeepL API key>"
+  }
+}
+```
 
 ### Microsoft Translator
 
 1. Create an Azure account
 2. [Create a Translator resource](https://learn.microsoft.com/en-us/azure/ai-services/Translator/create-translator-resource)
 3. Get your subscription key, endpoint, and region
-4. Configure `appsettings.json`
+4. Configure in `appsettings.json`:
 
-## ⚠️ Known Issues
+```json
+{
+  "AutoDictionaries": {
+    "Translate": true,
+    "Translator": "MicrosoftTranslation",
+    "ApiKey": "<your subscription key>",
+    "ApiEndpoint": "https://api.cognitive.microsofttranslator.com/",
+    "ApiRegion": "<your region>"
+  }
+}
+```
+
+## Known Issues
 
 Sometimes Auto Dictionaries may detect false positives when scanning for static content. If you encounter incorrect detection:
 
@@ -90,16 +110,19 @@ Sometimes Auto Dictionaries may detect false positives when scanning for static 
 
 This helps improve the package for everyone!
 
-## 🙏 Support
+## Support
 
 If you find this package helpful, please:
-- ⭐ Star the repository
-- 📢 Share it with others
-- 🐛 Report bugs and suggest features
-- 💝 Consider contributing
+- Star the repository
+- Share it with others
+- Report bugs and suggest features
+- Consider contributing
 
 
-## 📸 Screenshots
+## Screenshots
+
+### Quick Demo
+![Quick demo](assets/demo.gif)
 
 ### Overview Dashboard
 ![Dashboard](assets/dashboard.png)
