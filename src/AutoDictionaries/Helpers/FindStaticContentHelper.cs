@@ -56,7 +56,20 @@ namespace AutoDictionaries.Helpers
 			@"\b(alt|title|placeholder|value|aria-label)\s*=\s*(['""])(.*?)\2",
 			RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-		// ProcessAndAddText regexes
+		// From the "<" of a tag up to, but not including, its closing ">"
+		private static readonly Regex TagRegex = new(
+			@"\G</?(?<name>[a-zA-Z][\w.:-]*)(?:[^""'>]|""[^""]*""|'[^']*')*",
+			RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+		private static readonly Regex VoidElementRegex = new(
+			@"^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$",
+			RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+		// ProcessText regexes
+		private static readonly Regex EncodedEntityRegex = new(
+			@"&[^;&]+;",
+			RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
 		private static readonly Regex TrimStartEndRegex = new(
 			@"^(?:\s*\d+(?:[.,]\d+)?%?\s+|\s*(?:\?)?\.[a-zA-Z_][a-zA-Z0-9_]*\s*|[\s,;:!?\-()'""]+)|[\s()'.:-]+$",
 			RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -101,35 +114,90 @@ namespace AutoDictionaries.Helpers
 			@"\.(cshtml|css|js|json|xml|html|png|jpg|gif|svg|ico)$",
 			RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-		public static List<string> ExtractStaticContent(string viewContent)
+		public static List<string> ExtractStaticContent(string viewContent) => FindStaticContent(viewContent).Select(x => x.Content.Text).ToList();
+
+		public static void ExtractTextBetweenTags(string content, List<string> results) => results.AddRange(FindTextBetweenTags(new SourceText(content)).Select(x => x.Content.Text));
+
+		internal static string ReplaceStaticContent(string viewContent, string staticContent, string dictionaryKey)
 		{
-			var results = new List<string>();
-			var cleanedContent = RemoveRazorCode(viewContent);
+			var replaceable = FindStaticContent(viewContent)
+				.Where(x => x.IsMarkup && x.Content.Text == staticContent && x.Content.IsUnbroken)
+				.OrderByDescending(x => x.Content.Start);
 
-			ExtractTextBetweenTags(cleanedContent, results);
-
-			ExtractTranslatableAttributes(cleanedContent, results);
-
-			return results;
-		}
-
-		public static void ExtractTextBetweenTags(string content, List<string> results)
-		{
-			var matches = TextBetweenTagsRegex.Matches(content);
-
-			foreach (Match match in matches)
-				ProcessAndAddText(match.Groups[1].Value, results);
-		}
-
-		private static void ExtractTranslatableAttributes(string content, List<string> results)
-		{
-			var matches = TranslatableAttributesRegex.Matches(content);
-			foreach (Match match in matches)
+			foreach (var (content, _) in replaceable)
 			{
-				var text = match.Groups[3].Value;
-				if (!ContainsRazorOrCode(text))
-					ProcessAndAddText(text, results);
+				var insert = $"Umbraco.GetDictionaryValue(\"{dictionaryKey}\")";
+				var after = viewContent[content.End..];
+
+				// Razor reads a "(" right after the call as part of it, and a letter or digit right before the @ as an email address
+				var needsParentheses = after.StartsWith('(') || (content.Start > 0 && char.IsLetterOrDigit(viewContent[content.Start - 1]));
+				insert = needsParentheses ? $"@({insert})" : $"@{insert}";
+
+				viewContent = viewContent[..content.Start] + insert + after;
 			}
+
+			return viewContent;
+		}
+
+		private static IEnumerable<(SourceText Content, bool IsMarkup)> FindStaticContent(string viewContent)
+		{
+			var cleanedContent = RemoveRazorCode(new SourceText(viewContent));
+
+			return FindTextBetweenTags(cleanedContent).Concat(FindTranslatableAttributes(cleanedContent));
+		}
+
+		private static IEnumerable<(SourceText Content, bool IsMarkup)> FindTextBetweenTags(SourceText content)
+		{
+			foreach (Match match in TextBetweenTagsRegex.Matches(content.Text))
+			{
+				var text = ProcessText(content.Slice(match.Groups[1].Index, match.Groups[1].Length));
+				if (text != null)
+					yield return (text, IsInsideTag(content.Text, match.Index) && !IsCSharp(content.Text, match.Index + match.Length - 1));
+			}
+		}
+
+		private static IEnumerable<(SourceText Content, bool IsMarkup)> FindTranslatableAttributes(SourceText content)
+		{
+			foreach (Match match in TranslatableAttributesRegex.Matches(content.Text))
+			{
+				if (ContainsRazorOrCode(match.Groups[3].Value))
+					continue;
+
+				var text = ProcessText(content.Slice(match.Groups[3].Index, match.Groups[3].Length));
+				if (text != null)
+					yield return (text, IsInsideTag(content.Text, match.Index));
+			}
+		}
+
+		// C# in a code block can look like markup: ViewBag.Title = "Home", List<string> items = new List<string>()
+		private static bool IsInsideTag(string content, int index)
+		{
+			var tagStart = content.LastIndexOf('<', index);
+			if (tagStart < 0 || IsCSharp(content, tagStart))
+				return false;
+
+			var tag = TagRegex.Match(content, tagStart);
+			return tag.Success && tag.Index + tag.Length >= index;
+		}
+
+		// The "<" of List<string> or "<b>text</b>", not of a tag. Case matters: List<Link> is not <link>
+		private static bool IsCSharp(string content, int tagStart)
+		{
+			if (tagStart == 0)
+				return false;
+
+			var before = content[tagStart - 1];
+			if (before is '"' or '\'')
+				return true;
+
+			var tag = TagRegex.Match(content, tagStart);
+			var name = tag.Groups["name"].Value;
+
+			return char.IsLetterOrDigit(before)
+				&& !content.AsSpan(tagStart).StartsWith("</")
+				&& !tag.Value.EndsWith('/')
+				&& !VoidElementRegex.IsMatch(name)
+				&& !content.Contains($"</{name}>");
 		}
 
 		private static bool ContainsRazorOrCode(string text)
@@ -150,67 +218,69 @@ namespace AutoDictionaries.Helpers
 			return false;
 		}
 
-		private static void ProcessAndAddText(string text, List<string> results)
+		private static SourceText? ProcessText(SourceText content)
 		{
 			// Decode HTML entities
-			text = System.Net.WebUtility.HtmlDecode(text).Trim();
+			content = content.Replace(EncodedEntityRegex, x => System.Net.WebUtility.HtmlDecode(x)).Trim();
+			var text = content.Text;
 
 			// Skip if empty or whitespace only
 			if (string.IsNullOrWhiteSpace(text))
-				return;
+				return null;
 
 			if (ContainsRazorOrCode(text))
-				return;
+				return null;
 
-			text = TrimStartEndRegex.Replace(text, "").Trim();
+			content = content.Replace(TrimStartEndRegex, _ => "").Trim();
+			text = content.Text;
 
 			if (string.IsNullOrWhiteSpace(text))
-				return;
+				return null;
 
 			// Skip if too short (single character or less than 2 meaningful characters)
 			if (text.Length < 2 || NonWordCharsRegex.Replace(text, "").Length < 2)
-				return;
+				return null;
 
 			// Skip if the content is only a number, date, or time.
 			if (NumericOrDateTimeOnlyRegex.IsMatch(text))
-				return;
+				return null;
 
 			// Skip HTML entities that weren't decoded properly
 			if (HtmlEntityRegex.IsMatch(text))
-				return;
+				return null;
 
 			// C# operators / lambdas / generics / method calls
 			if (CSharpOperatorsRegex.IsMatch(text))
-				return;
+				return null;
 
 			// Skip C# code patterns - starts/ends with code characters
 			if (CodePatternsRegex.IsMatch(text))
-				return;
+				return null;
 
 			// Skip domain names
 			if (DomainNameRegex.IsMatch(text))
-				return;
+				return null;
 
-			results.Add(text);
+			return content;
 		}
 
-		private static string RemoveRazorCode(string content)
+		private static SourceText RemoveRazorCode(SourceText content)
 		{
-			content = EmailRegex.Replace(content, "");
+			content = content.Replace(EmailRegex, _ => "");
 
-			content = ControlStructuresRegex.Replace(content, "");
+			content = content.Replace(ControlStructuresRegex, _ => "");
 
-			content = DirectivesRegex.Replace(content, "");
-			content = AwaitRegex.Replace(content, "");
-			content = RazorInlineExpressionsRegex.Replace(content, "");
-			content = ObjectInitializersRegex.Replace(content, "");
-			content = HtmlHelpersRegex.Replace(content, "");
-			content = RazorPropertiesRegex.Replace(content, "");
-			content = ExplicitExpressionRegex.Replace(content, "");
+			content = content.Replace(DirectivesRegex, _ => "");
+			content = content.Replace(AwaitRegex, _ => "");
+			content = content.Replace(RazorInlineExpressionsRegex, _ => "");
+			content = content.Replace(ObjectInitializersRegex, _ => "");
+			content = content.Replace(HtmlHelpersRegex, _ => "");
+			content = content.Replace(RazorPropertiesRegex, _ => "");
+			content = content.Replace(ExplicitExpressionRegex, _ => "");
 
-			content = ScriptTagRegex.Replace(content, "");
-			content = StyleTagRegex.Replace(content, "");
-			content = HtmlCommentRegex.Replace(content, "");
+			content = content.Replace(ScriptTagRegex, _ => "");
+			content = content.Replace(StyleTagRegex, _ => "");
+			content = content.Replace(HtmlCommentRegex, _ => "");
 
 			return content;
 		}

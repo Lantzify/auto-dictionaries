@@ -234,59 +234,35 @@ namespace AutoDictionaries.Services
 			return await MapToDictionaryModel(attempt.Result);
 		}
 
+		private static bool CanInsertKey(string? key) => !string.IsNullOrEmpty(key) && !key.Any(x => x is '"' or '\\' or '\u2028' or '\u2029' || char.IsControl(x));
+
 		public string PreviewAddDictionaryItemToView(string viewContent, string path, List<StaticContentDto> staticContent)
 		{
+			if (!staticContent.All(x => CanInsertKey(x.SafeAlias)))
+				return string.Empty;
+
 			var physicalPath = _webHostEnvironment.ContentRootFileProvider?.GetFileInfo(path ?? string.Empty).PhysicalPath;
-			string text = System.IO.File.ReadAllText(physicalPath ?? string.Empty);
+			if (string.IsNullOrEmpty(physicalPath))
+				return string.Empty;
+
+			string text = System.IO.File.ReadAllText(physicalPath);
+			string newText = text;
+
 			foreach (var item in staticContent)
-			{
-				string insert = $"@Umbraco.GetDictionaryValue(\"{item.SafeAlias}\")";
+				newText = FindStaticContentHelper.ReplaceStaticContent(newText, item.StaticContent ?? "", item.SafeAlias!);
 
-				string regexEscape = Regex.Escape(item.StaticContent ?? "");
-				if (string.IsNullOrEmpty(regexEscape))
-					continue;
-
-				var regex = @"(?<=>|)(" + regexEscape + @"+)(?=\s|<\/)";
-
-				var staticContentInView = Regex.Matches(viewContent, regex)
-											.Cast<Match>()
-											.Select(m => m.Value)
-											.ToList();
-				if (staticContentInView.Any())
-					text = Regex.Replace(text, regex, insert);
-			}
-
-			return text;
+			return newText == text ? string.Empty : newText;
 		}
 
 		public bool AddDictionaryItemToView(string viewContent, string path, DictionaryModel dictionary, string staticContent)
 		{
-			string insert = $"@Umbraco.GetDictionaryValue(\"{dictionary.Key}\")";
-
-			string regexEscape = Regex.Escape(staticContent ?? "");
-			if (string.IsNullOrEmpty(regexEscape))
+			string newText = PreviewAddDictionaryItemToView(viewContent, path, [new StaticContentDto { SafeAlias = dictionary.Key, StaticContent = staticContent }]);
+			if (string.IsNullOrEmpty(newText))
 				return false;
 
-			var regex = @"(?<=>|)(" + regexEscape + @"+)(?=\s|<\/)";
+			System.IO.File.WriteAllText(_webHostEnvironment.ContentRootFileProvider.GetFileInfo(path).PhysicalPath!, newText);
 
-			var staticContentInView = Regex.Matches(viewContent, regex)
-										.Cast<Match>()
-										.Select(m => m.Value)
-										.ToList();
-
-			if (staticContentInView.Any())
-			{
-				var physicalPath = _webHostEnvironment?.ContentRootFileProvider?.GetFileInfo(path)?.PhysicalPath ?? string.Empty;
-				if (string.IsNullOrEmpty(physicalPath))
-					return false;
-
-				string text = System.IO.File.ReadAllText(physicalPath);
-				System.IO.File.WriteAllText(physicalPath, Regex.Replace(text, regex, insert));
-
-				return true;
-			}
-
-			return false;
+			return true;
 		}
 
 		public int GetDictionaryCountInView(string vierwContent, string dictionaryKey)

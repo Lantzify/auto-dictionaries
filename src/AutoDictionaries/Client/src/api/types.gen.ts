@@ -69,248 +69,248 @@ export type StaticContentModel = {
     dictionary?: DictionaryModel | null;
 };
 
-export type PostAddExistingDictionaryItemData = {
+export type PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemData = {
     body?: AddExistingDictionaryItemToViewDto;
     path?: never;
     query?: never;
-    url: '/add-existing-dictionary-item';
+    url: '/umbraco/management/api/v1/auto-dictionaries/add-existing-dictionary-item';
 };
 
-export type PostAddExistingDictionaryItemResponses = {
+export type PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponses = {
     /**
      * OK
      */
     200: boolean;
 };
 
-export type PostAddExistingDictionaryItemResponse = PostAddExistingDictionaryItemResponses[keyof PostAddExistingDictionaryItemResponses];
+export type PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponse = PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponses[keyof PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponses];
 
-export type PostAddNewDictionaryItemData = {
+export type PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemData = {
     body?: AddNewDictionaryItemToViewDto;
     path?: never;
     query?: never;
-    url: '/add-new-dictionary-item';
+    url: '/umbraco/management/api/v1/auto-dictionaries/add-new-dictionary-item';
 };
 
-export type PostAddNewDictionaryItemResponses = {
+export type PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponses = {
     /**
      * OK
      */
     200: boolean;
 };
 
-export type PostAddNewDictionaryItemResponse = PostAddNewDictionaryItemResponses[keyof PostAddNewDictionaryItemResponses];
+export type PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponse = PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponses[keyof PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponses];
 
-export type GetChildrenData = {
+export type GetUmbracoManagementApiV1AutoDictionariesChildrenData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/Children';
+    url: '/umbraco/management/api/v1/auto-dictionaries/Children';
 };
 
-export type GetChildrenResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesChildrenResponses = {
     /**
      * OK
      */
     200: PagedAutoDictionariesModel;
 };
 
-export type GetChildrenResponse = GetChildrenResponses[keyof GetChildrenResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesChildrenResponse = GetUmbracoManagementApiV1AutoDictionariesChildrenResponses[keyof GetUmbracoManagementApiV1AutoDictionariesChildrenResponses];
 
-export type GetGetAllDictionaryItemsData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-all-dictionary-items';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-all-dictionary-items';
 };
 
-export type GetGetAllDictionaryItemsResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponses = {
     /**
      * OK
      */
     200: Array<DictionaryModel>;
 };
 
-export type GetGetAllDictionaryItemsResponse = GetGetAllDictionaryItemsResponses[keyof GetGetAllDictionaryItemsResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponse = GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponses];
 
-export type GetGetAllViewsData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllViewsData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-all-views';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-all-views';
 };
 
-export type GetGetAllViewsResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponses = {
     /**
      * OK
      */
     200: Array<AutoDictionariesModel>;
 };
 
-export type GetGetAllViewsResponse = GetGetAllViewsResponses[keyof GetGetAllViewsResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponse = GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponses];
 
-export type GetGetApiEndpointData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-api-endpoint';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-api-endpoint';
 };
 
-export type GetGetApiEndpointResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetGetApiEndpointResponse = GetGetApiEndpointResponses[keyof GetGetApiEndpointResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponse = GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponses];
 
-export type GetGetApiKeyData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiRegionData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-api-key';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-api-region';
 };
 
-export type GetGetApiKeyResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetGetApiKeyResponse = GetGetApiKeyResponses[keyof GetGetApiKeyResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponse = GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponses];
 
-export type GetGetApiRegionData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/get-api-region';
-};
-
-export type GetGetApiRegionResponses = {
-    /**
-     * OK
-     */
-    200: string;
-};
-
-export type GetGetApiRegionResponse = GetGetApiRegionResponses[keyof GetGetApiRegionResponses];
-
-export type GetGetPreviewByIdData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdData = {
     body?: never;
     path: {
         id: string;
     };
     query?: never;
-    url: '/get-preview/{id}';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-preview/{id}';
 };
 
-export type GetGetPreviewByIdResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetGetPreviewByIdResponse = GetGetPreviewByIdResponses[keyof GetGetPreviewByIdResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponse = GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponses];
 
-export type GetGetTranslateSettingData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-translate-setting';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-translate-setting';
 };
 
-export type GetGetTranslateSettingResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponses = {
     /**
      * OK
      */
     200: boolean;
 };
 
-export type GetGetTranslateSettingResponse = GetGetTranslateSettingResponses[keyof GetGetTranslateSettingResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponse = GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponses];
 
-export type GetGetTranslatorSettingData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/get-translator-setting';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-translator-setting';
 };
 
-export type GetGetTranslatorSettingResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponses = {
     /**
      * OK
      */
     200: string;
 };
 
-export type GetGetTranslatorSettingResponse = GetGetTranslatorSettingResponses[keyof GetGetTranslatorSettingResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponse = GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponses];
 
-export type GetGetViewByIdData = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetViewByIdData = {
     body?: never;
     path: {
         id: string;
     };
     query?: never;
-    url: '/get-view/{id}';
+    url: '/umbraco/management/api/v1/auto-dictionaries/get-view/{id}';
 };
 
-export type GetGetViewByIdResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponses = {
     /**
      * OK
      */
     200: AutoDictionariesModel;
 };
 
-export type GetGetViewByIdResponse = GetGetViewByIdResponses[keyof GetGetViewByIdResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponse = GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponses[keyof GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponses];
 
-export type PostPreviewAddExistingDictionaryItemData = {
-    body?: AddExistingDictionaryItemToViewDto;
-    path?: never;
-    query?: never;
-    url: '/preview-add-existing-dictionary-item';
-};
-
-export type PostPreviewAddExistingDictionaryItemResponses = {
-    /**
-     * OK
-     */
-    200: Array<string>;
-};
-
-export type PostPreviewAddExistingDictionaryItemResponse = PostPreviewAddExistingDictionaryItemResponses[keyof PostPreviewAddExistingDictionaryItemResponses];
-
-export type PostPreviewAddNewDictionaryItemData = {
-    body?: PreviewAddNewDictionaryItemToViewDto;
-    path?: never;
-    query?: never;
-    url: '/preview-add-new-dictionary-item';
-};
-
-export type PostPreviewAddNewDictionaryItemResponses = {
-    /**
-     * OK
-     */
-    200: Array<string>;
-};
-
-export type PostPreviewAddNewDictionaryItemResponse = PostPreviewAddNewDictionaryItemResponses[keyof PostPreviewAddNewDictionaryItemResponses];
-
-export type GetTranslateDictionaryItemByIdData = {
+export type GetUmbracoManagementApiV1AutoDictionariesHasApiKeyData = {
     body?: never;
-    path: {
-        id: string;
-    };
+    path?: never;
     query?: never;
-    url: '/translate-dictionary-item/{id}';
+    url: '/umbraco/management/api/v1/auto-dictionaries/has-api-key';
 };
 
-export type GetTranslateDictionaryItemByIdResponses = {
+export type GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponses = {
     /**
      * OK
      */
     200: boolean;
 };
 
-export type GetTranslateDictionaryItemByIdResponse = GetTranslateDictionaryItemByIdResponses[keyof GetTranslateDictionaryItemByIdResponses];
+export type GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponse = GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponses[keyof GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponses];
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemData = {
+    body?: AddExistingDictionaryItemToViewDto;
+    path?: never;
+    query?: never;
+    url: '/umbraco/management/api/v1/auto-dictionaries/preview-add-existing-dictionary-item';
+};
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponse = PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponses[keyof PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponses];
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemData = {
+    body?: PreviewAddNewDictionaryItemToViewDto;
+    path?: never;
+    query?: never;
+    url: '/umbraco/management/api/v1/auto-dictionaries/preview-add-new-dictionary-item';
+};
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponse = PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponses[keyof PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponses];
+
+export type GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/umbraco/management/api/v1/auto-dictionaries/translate-dictionary-item/{id}';
+};
+
+export type GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponses = {
+    /**
+     * OK
+     */
+    200: boolean;
+};
+
+export type GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponse = GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponses[keyof GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponses];

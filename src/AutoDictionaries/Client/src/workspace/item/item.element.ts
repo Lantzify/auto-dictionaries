@@ -13,6 +13,8 @@ import { GENERATE_DICTIONARY_MODAL_TOKEN } from '../../sidebar/generate-dictiona
 import { UMB_CONFIRM_MODAL, UMB_MODAL_MANAGER_CONTEXT, UmbModalManagerContext } from '@umbraco-cms/backoffice/modal';
 import { MATCH_DICTIONARY_MODAL_TOKEN } from '../../sidebar/match-dictionaries-modal-tokent';
 import { UMB_NOTIFICATION_CONTEXT, UmbNotificationContext } from "@umbraco-cms/backoffice/notification";
+import { UMB_CURRENT_USER_CONTEXT } from '@umbraco-cms/backoffice/current-user';
+import { UMB_SETTINGS_SECTION_ALIAS } from '@umbraco-cms/backoffice/settings';
 
 @customElement("auto-dictionaries-item-edit")
 export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement) {
@@ -43,6 +45,9 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 	@state()
 	private _isLoading: boolean = true;
 
+	@state()
+	private _canEditViews: boolean = false;
+
 	constructor() {
 		super();
 
@@ -57,6 +62,12 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 
 		this.consumeContext(UMB_MODAL_MANAGER_CONTEXT, (_instance) => {
 			this._modalContext = _instance;
+		});
+
+		this.consumeContext(UMB_CURRENT_USER_CONTEXT, (context) => {
+			this.observe(context?.allowedSections, (sections) => {
+				this._canEditViews = sections?.includes(UMB_SETTINGS_SECTION_ALIAS) ?? false;
+			});
 		});
 
 		this.consumeContext(UMB_WORKSPACE_CONTEXT, (context) => {
@@ -290,6 +301,13 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 	private _renderStaticContent(staticContent: StaticContentModel) {
 		if (!staticContent) return;
 
+		if (!this._canEditViews) {
+			return html`<uui-table-row>
+							<uui-table-cell>${staticContent.staticContent}</uui-table-cell>
+							<uui-table-cell>${staticContent.used}</uui-table-cell>
+						</uui-table-row>`;
+		}
+
 		const selectedItem = this._selectedContent.find(x => x.staticContent === staticContent.staticContent);
 
 		return html`<uui-table-row selectable 
@@ -424,7 +442,12 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 
 							${(this._item?.staticContent ?? []).length > 0 ?
 							html`
-								<uui-table selectable>
+								${this._canEditViews ? null : html`
+									<p id="settings-access">
+										<uui-icon name="icon-info"></uui-icon>
+										<umb-localize key="autoDictionaries_requires_settings_access"></umb-localize>
+									</p>`}
+								<uui-table ?selectable=${this._canEditViews}>
 									<uui-table-column></uui-table-column>
 									<uui-table-column></uui-table-column>
 									<uui-table-column></uui-table-column>
@@ -432,22 +455,24 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 									<uui-table-column></uui-table-column>
 
 									<uui-table-head>
+										${this._canEditViews ? html`
 										<uui-table-head-cell style="--uui-table-cell-padding: 0; text-align: center;">
 											<uui-checkbox
 												?checked=${this._selectedContent.length === this._item?.staticContent?.length}
 												@change=${() => this.#toggleSelectAll()}>
 											</uui-checkbox>
-										</uui-table-head-cell>
+										</uui-table-head-cell>` : null}
 										<uui-table-head-cell>
 											<umb-localize key="sections_content"></umb-localize>
 										</uui-table-head-cell>
 										<uui-table-head-cell>
 											<umb-localize key="autoDictionaries_used_in_view"></umb-localize>
 										</uui-table-head-cell>
+										${this._canEditViews ? html`
 										<uui-table-head-cell>
 											<umb-localize key="autoDictionaries_parent"></umb-localize>
 										</uui-table-head-cell>
-										<uui-table-head-cell></uui-table-head-cell>
+										<uui-table-head-cell></uui-table-head-cell>` : null}
 									</uui-table-head>
 
 									${repeat(this._item?.staticContent ?? [], (staticContent) => staticContent.staticContent, (staticContent) => this._renderStaticContent(staticContent))}
@@ -540,6 +565,11 @@ export class autoDictionariesItemViewElement extends UmbElementMixin(LitElement)
 				grid-template-columns: 7fr 2fr;
 				gap: 20px 20px;
 				align-items: flex-start; 
+			}
+
+			#settings-access {
+				margin: 0;
+				padding: var(--uui-size-space-5);
 			}
 
 			#autoDictionaries-main{

@@ -10,6 +10,7 @@ export default defineConfig({
 			name: '@hey-api/sdk',
 			asClass: true,
 			classNameBuilder: '{{name}}Service',
+			methodNameBuilder: (operation) => operation.id.replace('UmbracoManagementApiV1AutoDictionaries', ''),
 		},
 	],
 });

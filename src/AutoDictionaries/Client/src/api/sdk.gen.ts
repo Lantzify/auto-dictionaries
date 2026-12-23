@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetChildrenData, GetChildrenResponses, GetGetAllDictionaryItemsData, GetGetAllDictionaryItemsResponses, GetGetAllViewsData, GetGetAllViewsResponses, GetGetApiEndpointData, GetGetApiEndpointResponses, GetGetApiKeyData, GetGetApiKeyResponses, GetGetApiRegionData, GetGetApiRegionResponses, GetGetPreviewByIdData, GetGetPreviewByIdResponses, GetGetTranslateSettingData, GetGetTranslateSettingResponses, GetGetTranslatorSettingData, GetGetTranslatorSettingResponses, GetGetViewByIdData, GetGetViewByIdResponses, GetTranslateDictionaryItemByIdData, GetTranslateDictionaryItemByIdResponses, PostAddExistingDictionaryItemData, PostAddExistingDictionaryItemResponses, PostAddNewDictionaryItemData, PostAddNewDictionaryItemResponses, PostPreviewAddExistingDictionaryItemData, PostPreviewAddExistingDictionaryItemResponses, PostPreviewAddNewDictionaryItemData, PostPreviewAddNewDictionaryItemResponses } from './types.gen';
+import type { GetUmbracoManagementApiV1AutoDictionariesChildrenData, GetUmbracoManagementApiV1AutoDictionariesChildrenResponses, GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsData, GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponses, GetUmbracoManagementApiV1AutoDictionariesGetAllViewsData, GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponses, GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointData, GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponses, GetUmbracoManagementApiV1AutoDictionariesGetApiRegionData, GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponses, GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdData, GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponses, GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingData, GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponses, GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingData, GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponses, GetUmbracoManagementApiV1AutoDictionariesGetViewByIdData, GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponses, GetUmbracoManagementApiV1AutoDictionariesHasApiKeyData, GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponses, GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdData, GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponses, PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemData, PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponses, PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemData, PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponses, PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemData, PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponses, PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemData, PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -19,9 +19,9 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 export class AutoDictionariesService {
-    public static postAddExistingDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostAddExistingDictionaryItemData, ThrowOnError>) {
-        return (options?.client ?? client).post<PostAddExistingDictionaryItemResponses, unknown, ThrowOnError>({
-            url: '/add-existing-dictionary-item',
+    public static postAddExistingDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemData, ThrowOnError>) {
+        return (options?.client ?? client).post<PostUmbracoManagementApiV1AutoDictionariesAddExistingDictionaryItemResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/add-existing-dictionary-item',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -30,9 +30,9 @@ export class AutoDictionariesService {
         });
     }
     
-    public static postAddNewDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostAddNewDictionaryItemData, ThrowOnError>) {
-        return (options?.client ?? client).post<PostAddNewDictionaryItemResponses, unknown, ThrowOnError>({
-            url: '/add-new-dictionary-item',
+    public static postAddNewDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemData, ThrowOnError>) {
+        return (options?.client ?? client).post<PostUmbracoManagementApiV1AutoDictionariesAddNewDictionaryItemResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/add-new-dictionary-item',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -41,79 +41,79 @@ export class AutoDictionariesService {
         });
     }
     
-    public static getChildren<ThrowOnError extends boolean = false>(options?: Options<GetChildrenData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetChildrenResponses, unknown, ThrowOnError>({
-            url: '/Children',
+    public static getChildren<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesChildrenData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesChildrenResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/Children',
             ...options
         });
     }
     
-    public static getGetAllDictionaryItems<ThrowOnError extends boolean = false>(options?: Options<GetGetAllDictionaryItemsData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetAllDictionaryItemsResponses, unknown, ThrowOnError>({
-            url: '/get-all-dictionary-items',
+    public static getGetAllDictionaryItems<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetAllDictionaryItemsResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-all-dictionary-items',
             ...options
         });
     }
     
-    public static getGetAllViews<ThrowOnError extends boolean = false>(options?: Options<GetGetAllViewsData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetAllViewsResponses, unknown, ThrowOnError>({
-            url: '/get-all-views',
+    public static getGetAllViews<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetAllViewsData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetAllViewsResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-all-views',
             ...options
         });
     }
     
-    public static getGetApiEndpoint<ThrowOnError extends boolean = false>(options?: Options<GetGetApiEndpointData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetApiEndpointResponses, unknown, ThrowOnError>({
-            url: '/get-api-endpoint',
+    public static getGetApiEndpoint<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetApiEndpointResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-api-endpoint',
             ...options
         });
     }
     
-    public static getGetApiKey<ThrowOnError extends boolean = false>(options?: Options<GetGetApiKeyData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetApiKeyResponses, unknown, ThrowOnError>({
-            url: '/get-api-key',
+    public static getGetApiRegion<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetApiRegionData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetApiRegionResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-api-region',
             ...options
         });
     }
     
-    public static getGetApiRegion<ThrowOnError extends boolean = false>(options?: Options<GetGetApiRegionData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetApiRegionResponses, unknown, ThrowOnError>({
-            url: '/get-api-region',
+    public static getGetPreviewById<ThrowOnError extends boolean = false>(options: Options<GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdData, ThrowOnError>) {
+        return (options.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetPreviewByIdResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-preview/{id}',
             ...options
         });
     }
     
-    public static getGetPreviewById<ThrowOnError extends boolean = false>(options: Options<GetGetPreviewByIdData, ThrowOnError>) {
-        return (options.client ?? client).get<GetGetPreviewByIdResponses, unknown, ThrowOnError>({
-            url: '/get-preview/{id}',
+    public static getGetTranslateSetting<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetTranslateSettingResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-translate-setting',
             ...options
         });
     }
     
-    public static getGetTranslateSetting<ThrowOnError extends boolean = false>(options?: Options<GetGetTranslateSettingData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetTranslateSettingResponses, unknown, ThrowOnError>({
-            url: '/get-translate-setting',
+    public static getGetTranslatorSetting<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetTranslatorSettingResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-translator-setting',
             ...options
         });
     }
     
-    public static getGetTranslatorSetting<ThrowOnError extends boolean = false>(options?: Options<GetGetTranslatorSettingData, ThrowOnError>) {
-        return (options?.client ?? client).get<GetGetTranslatorSettingResponses, unknown, ThrowOnError>({
-            url: '/get-translator-setting',
+    public static getGetViewById<ThrowOnError extends boolean = false>(options: Options<GetUmbracoManagementApiV1AutoDictionariesGetViewByIdData, ThrowOnError>) {
+        return (options.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesGetViewByIdResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/get-view/{id}',
             ...options
         });
     }
     
-    public static getGetViewById<ThrowOnError extends boolean = false>(options: Options<GetGetViewByIdData, ThrowOnError>) {
-        return (options.client ?? client).get<GetGetViewByIdResponses, unknown, ThrowOnError>({
-            url: '/get-view/{id}',
+    public static getHasApiKey<ThrowOnError extends boolean = false>(options?: Options<GetUmbracoManagementApiV1AutoDictionariesHasApiKeyData, ThrowOnError>) {
+        return (options?.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesHasApiKeyResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/has-api-key',
             ...options
         });
     }
     
-    public static postPreviewAddExistingDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostPreviewAddExistingDictionaryItemData, ThrowOnError>) {
-        return (options?.client ?? client).post<PostPreviewAddExistingDictionaryItemResponses, unknown, ThrowOnError>({
-            url: '/preview-add-existing-dictionary-item',
+    public static postPreviewAddExistingDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemData, ThrowOnError>) {
+        return (options?.client ?? client).post<PostUmbracoManagementApiV1AutoDictionariesPreviewAddExistingDictionaryItemResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/preview-add-existing-dictionary-item',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -122,9 +122,9 @@ export class AutoDictionariesService {
         });
     }
     
-    public static postPreviewAddNewDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostPreviewAddNewDictionaryItemData, ThrowOnError>) {
-        return (options?.client ?? client).post<PostPreviewAddNewDictionaryItemResponses, unknown, ThrowOnError>({
-            url: '/preview-add-new-dictionary-item',
+    public static postPreviewAddNewDictionaryItem<ThrowOnError extends boolean = false>(options?: Options<PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemData, ThrowOnError>) {
+        return (options?.client ?? client).post<PostUmbracoManagementApiV1AutoDictionariesPreviewAddNewDictionaryItemResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/preview-add-new-dictionary-item',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -133,9 +133,9 @@ export class AutoDictionariesService {
         });
     }
     
-    public static getTranslateDictionaryItemById<ThrowOnError extends boolean = false>(options: Options<GetTranslateDictionaryItemByIdData, ThrowOnError>) {
-        return (options.client ?? client).get<GetTranslateDictionaryItemByIdResponses, unknown, ThrowOnError>({
-            url: '/translate-dictionary-item/{id}',
+    public static getTranslateDictionaryItemById<ThrowOnError extends boolean = false>(options: Options<GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdData, ThrowOnError>) {
+        return (options.client ?? client).get<GetUmbracoManagementApiV1AutoDictionariesTranslateDictionaryItemByIdResponses, unknown, ThrowOnError>({
+            url: '/umbraco/management/api/v1/auto-dictionaries/translate-dictionary-item/{id}',
             ...options
         });
     }

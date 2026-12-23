@@ -19,6 +19,8 @@ Auto Dictionaries is a backoffice extension for **Umbraco** that automates the l
 
 After installation, the package will automatically register its services and appear in the Umbraco backoffice under the **Translation** section.
 
+Matching static content to a dictionary item, or generating new ones, changes the view file. Users need access to both the **Translation** and **Settings** sections to do that.
+
 > Note: Automatic translation is disabled by default. Auto Dictionaries will create dictionary items without calling any translation service unless you enable translation and provide API credentials in your `appsettings.json`.
 
 ### Accessibility Support

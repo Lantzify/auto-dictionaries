@@ -41,13 +41,13 @@ export class AutoDictionariesRepository extends UmbRepositoryBase implements Umb
         return data !== "" ? data : "null";
     }
 
-    async getApiKeySetting() {
+    async hasApiKey() {
         const { data } = await tryExecute(
             this._host,
-            AutoDictionariesService.getGetApiKey()
+            AutoDictionariesService.getHasApiKey()
         );
 
-        return data !== "" ? data : "null";
+        return data ?? false;
     }
 
     async getApiRegionSetting() {

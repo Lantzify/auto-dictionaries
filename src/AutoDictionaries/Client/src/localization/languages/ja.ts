@@ -35,6 +35,7 @@
         no_dictionaries: "このビューにはディクショナリがありません",
         no_static_content: "このビューには静的コンテンツがありません",
         has_static_content: "このビューには静的コンテンツがあります",
+        requires_settings_access: "ビューの静的コンテンツを置き換えるには、「設定」セクションへのアクセス権が必要です",
 
         failed_to_translate: "ディクショナリのアイテム「{0}」の翻訳に失敗しました。詳細はログを確認してください。",
         success_to_translate: "ディクショナリのアイテム「{0}」を正常に翻訳しました。",

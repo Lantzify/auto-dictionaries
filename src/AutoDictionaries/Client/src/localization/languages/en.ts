@@ -35,6 +35,7 @@ export default {
         no_dictionaries: "There are no dictionaries in this view",
         no_static_content: "There is no static content in this view",
         has_static_content: "This view contain static content",
+        requires_settings_access: "You need access to the Settings section to replace static content in views",
 
         failed_to_translate: "Failed to fully translate dictionary item: '{0}'. Check logs for futher details.",
         success_to_translate: "Successfully translated dictionary item: '{0}'",

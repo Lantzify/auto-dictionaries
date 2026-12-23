@@ -76,50 +76,43 @@ namespace AutoDictionaries.Services
 
 			using (HttpClient client = new HttpClient())
 			{
-				using (var request = new HttpRequestMessage())
+				var fullDefaultLangISOCode = await _languageService.GetDefaultIsoCodeAsync();
+				var defaultLangISOCode = fullDefaultLangISOCode.Split("-").First();
+				object[] body = [new { Text = textToTranslate }];
+
+				client.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", _autoDictionariesService.GetApiKey());
+
+				string region = _autoDictionariesService.GetApiRegion();
+
+				if (!string.IsNullOrEmpty(region))
+					client.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Region", region);
+
+				foreach (var lang in await _languageService.GetAllAsync())
 				{
-					var fullDefaultLangISOCode = await _languageService.GetDefaultIsoCodeAsync();
-					var defaultLangISOCode = fullDefaultLangISOCode.Split("-").First();
-					object[] body = [new { Text = textToTranslate }];
-
-					string route = string.Empty;
-					request.Method = HttpMethod.Post;
-					request.Content = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
-					request.Headers.Add("Ocp-Apim-Subscription-Key", _autoDictionariesService.GetApiKey());
-
-					string region = _autoDictionariesService.GetApiRegion();
-
-					if (!string.IsNullOrEmpty(region))
-						request.Headers.Add("Ocp-Apim-Subscription-Region", region);
-
-					foreach (var lang in await _languageService.GetAllAsync())
+					if (!lang.IsDefault)
 					{
-						if (!lang.IsDefault)
-						{
-							route = string.Format("translate?api-version=3.0&from={0}&to={1}", defaultLangISOCode, lang.IsoCode.Split("-").First());
-							request.RequestUri = new Uri(_autoDictionariesService.GetApiEndpoint() + route);
+						string route = string.Format("translate?api-version=3.0&from={0}&to={1}", defaultLangISOCode, lang.IsoCode.Split("-").First());
+						using var content = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
 
-							HttpResponseMessage response = await client.SendAsync(request);
-							if (response.IsSuccessStatusCode)
-							{
-								string stringResult = await response.Content.ReadAsStringAsync();
-								var result = JsonConvert.DeserializeObject<List<TranslationResponse>>(stringResult);
+						HttpResponseMessage response = await client.PostAsync(_autoDictionariesService.GetApiEndpoint() + route, content);
+						response.EnsureSuccessStatusCode();
 
-								translations.Add(new TranslateModel
-								{
-									Language = lang,
-									TranslatedText = result?.FirstOrDefault()?.Translations?.FirstOrDefault()?.Text
-								});
-							}
-						}
-						else
+						string stringResult = await response.Content.ReadAsStringAsync();
+						var result = JsonConvert.DeserializeObject<List<TranslationResponse>>(stringResult);
+
+						translations.Add(new TranslateModel
 						{
-							translations.Add(new TranslateModel
-							{
-								Language = lang,
-								TranslatedText = textToTranslate
-							});
-						}
+							Language = lang,
+							TranslatedText = result?.FirstOrDefault()?.Translations?.FirstOrDefault()?.Text
+						});
+					}
+					else
+					{
+						translations.Add(new TranslateModel
+						{
+							Language = lang,
+							TranslatedText = textToTranslate
+						});
 					}
 				}
 			}

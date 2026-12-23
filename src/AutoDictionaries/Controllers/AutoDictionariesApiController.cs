@@ -8,6 +8,7 @@ using AutoDictionaries.Core.Dtos;
 using AutoDictionaries.Core.Models;
 using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Api.Common.Attributes;
+using Umbraco.Cms.Api.Management.Routing;
 using Microsoft.AspNetCore.Authorization;
 using Umbraco.Cms.Web.Common.Authorization;
 using AutoDictionaries.Core.Services.Interfaces;
@@ -19,7 +20,8 @@ namespace AutoDictionaries.Core.Controllers
 	[ApiVersion("1.0")]
     [MapToApi("autoDictionaries")]
 	[ApiExplorerSettings(GroupName = "autoDictionaries")]
-	[Authorize(Policy = AuthorizationPolicies.BackOfficeAccess)]
+	[VersionedApiBackOfficeRoute("auto-dictionaries")]
+	[Authorize(Policy = AuthorizationPolicies.TreeAccessDictionary)]
 	public class AutoDictionariesApiController : Controller
     {
 
@@ -129,6 +131,7 @@ namespace AutoDictionaries.Core.Controllers
         }
 
         [HttpPost("add-existing-dictionary-item")]
+        [Authorize(Policy = AuthorizationPolicies.SectionAccessSettings)]
         public async Task<ActionResult<bool>> AddExistingDictionaryItemToView(AddExistingDictionaryItemToViewDto dto)
         {
             try
@@ -144,7 +147,10 @@ namespace AutoDictionaries.Core.Controllers
 
 
 				if (!_autoDictionariesService.AddDictionaryItemToView(pathContent.Content, pathContent.Path, dictionary, dto.StaticContent))
-                    return false;
+				{
+					_logger.LogWarning("'{StaticContent}' can't be replaced in {Path}", dto.StaticContent, pathContent.Path);
+					return false;
+				}
             }
             catch (Exception ex)
             {
@@ -188,6 +194,7 @@ namespace AutoDictionaries.Core.Controllers
         }
 
         [HttpPost("add-new-dictionary-item")]
+        [Authorize(Policy = AuthorizationPolicies.SectionAccessSettings)]
         public async Task<ActionResult<bool>> AddNewDictionaryItemToView(AddNewDictionaryItemToViewDto dto)
         {
             try
@@ -200,14 +207,27 @@ namespace AutoDictionaries.Core.Controllers
 
 				var staticContent= dto.StaticContent.StaticContent;
 
-				var parent = await _autoDictionariesService.GetDictionaryItem(dto.StaticContent?.Parent ?? "");
-				var parentPrefix = string.IsNullOrWhiteSpace(dto.StaticContent?.Parent) ? "" : dto.StaticContent.Parent + "_";
+				var parent = await _autoDictionariesService.GetDictionaryItem(dto.StaticContent.Parent ?? "");
+				if (parent is null && !string.IsNullOrWhiteSpace(dto.StaticContent.Parent))
+					return BadRequest("Parent dictionary item not found.");
+
+				var parentPrefix = parent is null ? "" : parent.Key + "_";
 				string culture = await _languageService.GetDefaultIsoCodeAsync();
 				var dictionaryName = parentPrefix + _shortStringHelper.CleanStringForUrlSegment(staticContent, culture);
 
 				var userKey = CurrentUserKeyOrNull();
 				if (userKey is null) 
                     return Unauthorized();
+
+                PathContentDto pathContent = await GetPathAndContentFromView(dto.AutoDictionariesModel);
+				if (pathContent is null || string.IsNullOrEmpty(pathContent.Content) || string.IsNullOrEmpty(pathContent.Path))
+					return BadRequest("Failed to get path and content from view.");
+
+				if (string.IsNullOrEmpty(_autoDictionariesService.PreviewAddDictionaryItemToView(pathContent.Content, pathContent.Path, [new StaticContentDto { SafeAlias = dictionaryName, StaticContent = staticContent }])))
+				{
+					_logger.LogWarning("'{StaticContent}' can't be replaced in {Path}", staticContent, pathContent.Path);
+					return false;
+				}
 
 				DictionaryModel dictionary;
 				if (!dto.Translate)
@@ -216,7 +236,7 @@ namespace AutoDictionaries.Core.Controllers
                 }
                 else
                 {
-                    if (string.IsNullOrEmpty(GetApiKeySetting()))
+                    if (!HasApiKey())
                     {
                         _logger.LogError("No API key found for translation");
 						return BadRequest("No API key found");
@@ -224,10 +244,6 @@ namespace AutoDictionaries.Core.Controllers
 						
 					dictionary = await _autoDictionariesService.CreateDictionaryItem(dictionaryName, await _adTranslationService.Translate(staticContent), userKey.Value, parent);
                 }
-
-                PathContentDto pathContent = await GetPathAndContentFromView(dto.AutoDictionariesModel);
-				if (pathContent is null || string.IsNullOrEmpty(pathContent.Content) || string.IsNullOrEmpty(pathContent.Path))
-					return BadRequest("Failed to get path and content from view.");
 
 				if (!_autoDictionariesService.AddDictionaryItemToView(pathContent.Content, pathContent.Path, dictionary, staticContent))
                     return false;
@@ -264,12 +280,16 @@ namespace AutoDictionaries.Core.Controllers
                 var newTranslations = await _adTranslationService.Translate(defaultText.Value);
 
                 var translations = item.Translations.ToList();
-				translations.AddRange(newTranslations.Where(x => x.Language?.CultureInfo?.Name != defaultLang && string.IsNullOrEmpty(x.TranslatedText))
-                    .Select(x => new DictionaryTranslation(x.Language!, x.TranslatedText!)));
+                foreach (var newTranslation in newTranslations.Where(x => x.Language != null && !string.IsNullOrEmpty(x.TranslatedText)))
+                {
+                    var existing = translations.FirstOrDefault(x => x.LanguageIsoCode == newTranslation.Language!.IsoCode);
+                    if (existing == null)
+                        translations.Add(new DictionaryTranslation(newTranslation.Language!, newTranslation.TranslatedText!));
+                    else if (string.IsNullOrEmpty(existing.Value))
+                        existing.Value = newTranslation.TranslatedText!;
+                }
 
                 item.Translations = translations;
-
-               
 
 				var attempt = await _dictionaryItemService.UpdateAsync(item, userKey.Value);
                 if (!attempt.Success)
@@ -290,8 +310,8 @@ namespace AutoDictionaries.Core.Controllers
         [HttpGet("get-translator-setting")]
         public string GetTranslatorSetting() => _autoDictionariesService.GetTranslatorSetting();
 
-        [HttpGet("get-api-key")]
-        public string GetApiKeySetting() => _autoDictionariesService.GetApiKey();
+        [HttpGet("has-api-key")]
+        public bool HasApiKey() => !string.IsNullOrEmpty(_autoDictionariesService.GetApiKey());
 
         [HttpGet("get-api-endpoint")]
         public string GetApiEndpointSetting() => _autoDictionariesService.GetApiEndpoint();

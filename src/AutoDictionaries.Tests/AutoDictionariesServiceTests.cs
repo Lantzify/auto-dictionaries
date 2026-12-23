@@ -3,9 +3,11 @@ using FluentAssertions.Common;
 using Umbraco.Cms.Core.Models;
 using AutoDictionaries.Services;
 using Umbraco.Cms.Core.Services;
+using AutoDictionaries.Core.Dtos;
 using AutoDictionaries.Core.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.FileProviders;
 
 namespace AutoDictionaries.Tests
 {
@@ -1690,6 +1692,62 @@ else
 			// Assert
 			result.Should().NotBeNull();
 			result.Should().BeEmpty();
+		}
+
+		[TestCase("<h1>Search</h1>", "Search", "<h1>@Umbraco.GetDictionaryValue(\"key\")</h1>")]
+		[TestCase("<img alt=\"Company logo\" />", "Company logo", "<img alt=\"@Umbraco.GetDictionaryValue(\"key\")\" />")]
+		[TestCase("<input placeholder='Your name'>", "Your name", "<input placeholder='@Umbraco.GetDictionaryValue(\"key\")'>")]
+		[TestCase("<nav aria-label=\"Main menu\"></nav>", "Main menu", "<nav aria-label=\"@Umbraco.GetDictionaryValue(\"key\")\"></nav>")]
+		[TestCase("<h1>Terms &amp; Conditions</h1>", "Terms & Conditions", "<h1>@Umbraco.GetDictionaryValue(\"key\")</h1>")]
+		[TestCase("<p>&nbsp;Read more.</p>", "Read more", "<p>&nbsp;@Umbraco.GetDictionaryValue(\"key\").</p>")]
+		[TestCase("<p>First line<br>Second line</p>", "First line", "<p>@Umbraco.GetDictionaryValue(\"key\")<br>Second line</p>")]
+		[TestCase("<p>Hello @Model.Name</p>", "Hello", "<p>@Umbraco.GetDictionaryValue(\"key\") @Model.Name</p>")]
+		[TestCase("<p>Results(@Model.Count)</p>", "Results", "<p>@(Umbraco.GetDictionaryValue(\"key\"))(@Model.Count)</p>")]
+		[TestCase("<h1>Read</h1><p>Read this</p><b>Read</b>", "Read", "<h1>@Umbraco.GetDictionaryValue(\"key\")</h1><p>Read this</p><b>@Umbraco.GetDictionaryValue(\"key\")</b>")]
+		[TestCase("@{ var Search = Model.Search ?? \"\"; }\n<h1>Search</h1>", "Search", "@{ var Search = Model.Search ?? \"\"; }\n<h1>@Umbraco.GetDictionaryValue(\"key\")</h1>")]
+		[TestCase("@{ ViewBag.Title = \"Home\"; }\n<h1 title=\"Home\">Home</h1>", "Home", "@{ ViewBag.Title = \"Home\"; }\n<h1 title=\"@Umbraco.GetDictionaryValue(\"key\")\">@Umbraco.GetDictionaryValue(\"key\")</h1>")]
+		[TestCase("<p>Hello<b>World</b></p>", "World", "<p>Hello<b>@Umbraco.GetDictionaryValue(\"key\")</b></p>")]
+		[TestCase("<li>.NET, Java and SQL</li>", ", Java and SQL", "<li>.NET@(Umbraco.GetDictionaryValue(\"key\"))</li>")]
+		[TestCase("<button class=\"[&>svg]:w-4\" aria-label=\"Close menu\">Close</button>", "Close menu", "<button class=\"[&>svg]:w-4\" aria-label=\"@Umbraco.GetDictionaryValue(\"key\")\">Close</button>")]
+		public void AddDictionaryItemToView_ReplacesOnlyTheDetectedText(string viewContent, string staticContent, string expected)
+		{
+			var file = SetupViewFile(viewContent);
+
+			var preview = _service.PreviewAddDictionaryItemToView(viewContent, "/view.cshtml", [new StaticContentDto { SafeAlias = "key", StaticContent = staticContent }]);
+			var result = _service.AddDictionaryItemToView(viewContent, "/view.cshtml", new DictionaryModel { Key = "key" }, staticContent);
+
+			result.Should().BeTrue();
+			preview.Should().Be(expected);
+			System.IO.File.ReadAllText(file).Should().Be(expected);
+		}
+
+		[TestCase("@{ ViewBag.Title = \"Home\"; }", "Home", "key", TestName = "AddDictionaryItemToView_TextOnlyInCode_LeavesViewUnchanged")]
+		[TestCase("@{ List<string> items = new List<string>(); }", "items = new List", "key", TestName = "AddDictionaryItemToView_Generics_LeavesViewUnchanged")]
+		[TestCase("@{ List<Link> links = new List<Link>(); }", "links = new List", "key", TestName = "AddDictionaryItemToView_GenericNamedLikeVoidElement_LeavesViewUnchanged")]
+		[TestCase("@{ IEnumerable<Article> articles = Model.Children<Article>(); }<article></article>", "articles = Model.Children", "key", TestName = "AddDictionaryItemToView_GenericNamedLikeClosedElement_LeavesViewUnchanged")]
+		[TestCase("<p>Text</p>@{ var articles = Model.Root<HomePage>()?.Children<Article>(); }", ".Children", "key", TestName = "AddDictionaryItemToView_GenericMethods_LeavesViewUnchanged")]
+		[TestCase("@functions { IEnumerable<string> GetNames(IEnumerable<string> names) => names; }", "GetNames(IEnumerable", "key", TestName = "AddDictionaryItemToView_GenericParameters_LeavesViewUnchanged")]
+		[TestCase("@{ var html = \"<a title='Search'>x</a>\"; }", "Search", "key", TestName = "AddDictionaryItemToView_AttributeInCSharpString_LeavesViewUnchanged")]
+		[TestCase("@{ var html = \"<b>Search</b>\"; }", "Search", "key", TestName = "AddDictionaryItemToView_TextInCSharpString_LeavesViewUnchanged")]
+		[TestCase("<p>Page @Model.Page of</p>", "Page  of", "key", TestName = "AddDictionaryItemToView_TextSplitByRazor_LeavesViewUnchanged")]
+		[TestCase("<h1>Search</h1>", "Search", "x\")@(1+1)@(\"", TestName = "AddDictionaryItemToView_KeyWithQuotes_LeavesViewUnchanged")]
+		public void AddDictionaryItemToView_NotReplaceable_LeavesViewUnchanged(string viewContent, string staticContent, string key)
+		{
+			var file = SetupViewFile(viewContent);
+
+			var result = _service.AddDictionaryItemToView(viewContent, "/view.cshtml", new DictionaryModel { Key = key }, staticContent);
+
+			result.Should().BeFalse();
+			System.IO.File.ReadAllText(file).Should().Be(viewContent);
+		}
+
+		private string SetupViewFile(string viewContent)
+		{
+			var file = Path.Combine(TestContext.CurrentContext.WorkDirectory, "view.cshtml");
+			System.IO.File.WriteAllText(file, viewContent);
+			_webHostEnvironmentMock.Setup(x => x.ContentRootFileProvider).Returns(new PhysicalFileProvider(TestContext.CurrentContext.WorkDirectory));
+
+			return file;
 		}
 	}
 }

@@ -18,7 +18,7 @@ export class autoDictionariesSettingsViewElement extends UmbElementMixin(LitElem
     private _translator?: string;
 
     @state()
-    private _apiKey?: string;
+    private _hasApiKey: boolean = false;
 
     @state()
     private _apiEndpoint?: string;
@@ -49,13 +49,13 @@ export class autoDictionariesSettingsViewElement extends UmbElementMixin(LitElem
             [
                 this._translate,
                 this._translator,
-                this._apiKey,
+                this._hasApiKey,
                 this._apiEndpoint,
                 this._apiRegion
             ] = await Promise.all([
                 repository.getTranslateSetting(),
                 repository.getTranslatorSetting(),
-                repository.getApiKeySetting(),
+                repository.hasApiKey(),
                 repository.getApiEndpoint(),
                 repository.getApiRegionSetting()
             ]);
@@ -101,7 +101,7 @@ export class autoDictionariesSettingsViewElement extends UmbElementMixin(LitElem
                         <i><umb-localize key="autoDictionaries_settings_apiKey"></umb-localize></i>
                     </div>
                     <div>
-                        <strong>${this._apiKey}</strong>
+                        <strong>${this._hasApiKey ? "••••••••" : "null"}</strong>
                     </div>
                 </div>
    
